@@ -1,12 +1,13 @@
-# WebShot - Screenshot Service
+# ImageResize - Image Resizing API
 
-A modern web screenshot service built with Astro, providing an API to capture screenshots of websites.
+A modern image resizing service built with Astro and Sharp, providing an API to resize images from URLs.
 
 ## Features
 
 - 🚀 Built with Astro for optimal performance
-- 📸 Screenshot websites with customizable parameters
-- 🌐 Support for multiple screenshot services (thum.io, screenshotone)
+- 🖼️ Resize images with customizable dimensions
+- 📐 Maintain aspect ratio when only width or height is specified
+- 🔄 Support for multiple formats (JPEG, PNG, WebP)
 - 🎨 Modern, responsive UI
 - ☁️ Ready for deployment on Vercel
 
@@ -14,50 +15,35 @@ A modern web screenshot service built with Astro, providing an API to capture sc
 
 ### Endpoint
 ```
-GET /api/take
+GET /api/resize
 ```
 
 ### Parameters
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `url` | string | `https://adarshrkumar.dev` | The URL to screenshot |
-| `viewport_width` | number | `1920` | Viewport width |
-| `viewport_height` | number | `1080` | Viewport height |
-| `format` | string | `jpg` | Image format (jpg, png) |
-| `service` | string | `thum.io` | Screenshot service to use |
-| `access_key` | string | `Fqdz8P4VTnNBWg` | API access key |
-| `device_scale_factor` | number | `1` | Device scale factor |
-| `image_quality` | number | `80` | Image quality (1-100) |
-| `omit_background` | boolean | `false` | Omit background |
-| `full_page` | boolean | `false` | Capture full page |
-| `block_ads` | boolean | `true` | Block advertisements |
-| `block_cookie_banners` | boolean | `true` | Block cookie banners |
-| `block_trackers` | boolean | `true` | Block trackers |
-| `block_banners_by_heuristics` | boolean | `true` | Block banners by heuristics |
-| `cache` | boolean | `false` | Enable caching |
-| `cache_ttl` | number | `0` | Cache TTL |
-| `cache_key` | string | `''` | Cache key |
-| `delay` | number | `0` | Delay before capture |
-| `timeout` | number | `60` | Request timeout |
-| `wait_until` | string | `load,domcontentloaded` | Wait until condition |
-| `user_agent` | string | `''` | Custom user agent |
-| `authorization` | string | `''` | Authorization header |
-| `headers` | string | `''` | Custom headers |
-| `cookies` | string | `''` | Custom cookies |
-| `time_zone` | string | `''` | Time zone |
+| `url` | string | `https://picsum.photos/800/600` | The image URL to resize |
+| `width` | number | `800` | Target width (optional) |
+| `height` | number | `600` | Target height (optional) |
+| `format` | string | `jpeg` | Output format (jpeg, png, webp) |
 
 ### Example Usage
 
 ```bash
-# Basic screenshot
-curl "http://localhost:4321/api/take?url=https://google.com"
+# Resize to specific dimensions
+curl "http://localhost:4321/api/resize?url=https://picsum.photos/800/600&width=400&height=300"
 
-# Custom dimensions and format
-curl "http://localhost:4321/api/take?url=https://github.com&viewport_width=1366&viewport_height=768&format=png"
+# Resize width only (maintain aspect ratio)
+curl "http://localhost:4321/api/resize?url=https://picsum.photos/800/600&width=400"
 
-# Full page screenshot
-curl "http://localhost:4321/api/take?url=https://example.com&full_page=true"
+# Resize height only (maintain aspect ratio)
+curl "http://localhost:4321/api/resize?url=https://picsum.photos/800/600&height=300"
+
+# Convert to PNG
+curl "http://localhost:4321/api/resize?url=https://picsum.photos/800/600&width=400&format=png"
+
+# Redirect to original image (no dimensions specified)
+curl "http://localhost:4321/api/resize?url=https://picsum.photos/800/600"
 ```
 
 ## Development
@@ -111,8 +97,11 @@ The API routes will be available as serverless functions on Vercel.
 src/
 ├── pages/
 │   ├── index.astro          # Main documentation page
+│   ├── take.astro           # Redirect page for backward compatibility
 │   └── api/
-│       └── take.ts          # Screenshot API endpoint
+│       └── resize.ts        # Image resizing API endpoint
+├── config/
+│   └── screenshot.ts        # Configuration parameters
 ├── components/              # Astro components (if any)
 └── layouts/                 # Layout components (if any)
 ```
@@ -121,8 +110,7 @@ src/
 
 - [Astro](https://astro.build/) - Web framework
 - [@astrojs/vercel](https://docs.astro.build/en/guides/integrations-guide/vercel/) - Vercel adapter
-- [thum.io](https://thum.io/) - Screenshot service
-- [ScreenshotOne](https://screenshotone.com/) - Alternative screenshot service
+- [Sharp](https://sharp.pixelplumbing.com/) - High-performance image processing
 
 ## License
 

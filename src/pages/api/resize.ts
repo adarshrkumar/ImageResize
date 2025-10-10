@@ -15,7 +15,8 @@ export const GET: APIRoute = async ({ request }) => {
     }
     
     if (!width && !height) {
-        return new Response('Error: width or height parameter is required', { status: 400 });
+        // Redirect to original image if no dimensions specified
+        return Response.redirect(imageUrl, 302);
     }
 
     try {
