@@ -1,0 +1,26 @@
+{
+  "name": "imageresize",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Image resizing API service built with Astro and ImageMagick",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/vercel": "^8.2.3",
+    "astro": "^5.13.2",
+    "sharp": "^0.33.5"
+  },
+  "keywords": [
+    "image",
+    "resize",
+    "imagemagick",
+    "astro",
+    "api"
+  ],
+  "author": "",
+  "license": "ISC"
+}
