@@ -14,7 +14,8 @@ A modern image resizing service built with Astro and Sharp, providing an API to 
 ## API Usage
 
 ### Endpoint
-```
+
+```text
 GET /api/resize
 ```
 
@@ -50,7 +51,7 @@ curl "http://localhost:4321/api/resize?url=https://picsum.photos/800/600"
 
 ### Prerequisites
 
-- Node.js 18+ 
+- Node.js 18+
 - npm or yarn
 
 ### Installation
@@ -93,7 +94,7 @@ The API routes will be available as serverless functions on Vercel.
 
 ## Project Structure
 
-```
+```text
 src/
 ├── pages/
 │   ├── index.astro          # Main documentation page

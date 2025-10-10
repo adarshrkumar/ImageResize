@@ -14,11 +14,6 @@ export const GET: APIRoute = async ({ request }) => {
         return new Response('Error: url parameter is required', { status: 400 });
     }
     
-    if (!width && !height) {
-        // Redirect to original image if no dimensions specified
-        return Response.redirect(imageUrl, 302);
-    }
-
     try {
         // Fetch the original image
         const response = await fetch(imageUrl);
@@ -28,6 +23,19 @@ export const GET: APIRoute = async ({ request }) => {
         }
 
         const imageBuffer = await response.arrayBuffer();
+        
+        // If no dimensions specified, return original image
+        if (!width && !height) {
+            const contentType = response.headers.get('content-type') || 'image/jpeg';
+            
+            return new Response(imageBuffer, {
+                status: 200,
+                headers: {
+                    'Content-Type': contentType,
+                    'Cache-Control': 'public, max-age=3600'
+                }
+            });
+        }
         
         // Process with Sharp
         let sharpInstance = sharp(Buffer.from(imageBuffer));
