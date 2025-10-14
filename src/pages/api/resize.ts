@@ -21,19 +21,28 @@ export const GET: APIRoute = async ({ request }) => {
         // Check if the URL is a data URL
         if (imageUrl.startsWith('data:')) {
             try {
+                // Decode the URL-encoded data URL
+                const decodedDataUrl = decodeURIComponent(imageUrl);
+                
                 // Parse data URL
-                const matches = imageUrl.match(/^data:([^;]+);base64,(.+)$/);
+                const matches = decodedDataUrl.match(/^data:([^;]+);base64,(.+)$/);
                 if (!matches) {
                     return new Response('Error: Invalid data URL format', { status: 400 });
                 }
                 
                 contentType = matches[1];
-                const base64Data = matches[2];
+                // Clean up base64 data (remove any whitespace)
+                const base64Data = matches[2].replace(/\s/g, '');
                 
                 // Decode base64 to buffer
                 imageBuffer = Buffer.from(base64Data, 'base64');
+                
+                // Validate that we got valid image data
+                if (imageBuffer.length === 0) {
+                    return new Response('Error: Empty image data in data URL', { status: 400 });
+                }
             } catch (error) {
-                return new Response('Error: Failed to parse data URL', { status: 400 });
+                return new Response(`Error: Failed to parse data URL - ${error instanceof Error ? error.message : 'Unknown error'}`, { status: 400 });
             }
         } else {
             // Fetch the original image from URL
