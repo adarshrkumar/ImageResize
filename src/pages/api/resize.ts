@@ -15,19 +15,44 @@ export const GET: APIRoute = async ({ request }) => {
     }
     
     try {
-        // Fetch the original image
-        const response = await fetch(imageUrl);
+        let imageBuffer: ArrayBuffer;
+        let contentType = 'image/jpeg';
         
-        if (!response.ok) {
-            return new Response(`Error fetching image: ${response.statusText}`, { status: response.status });
-        }
+        // Check if the URL is a data URL
+        if (imageUrl.startsWith('data:')) {
+            try {
+                // Parse data URL
+                const matches = imageUrl.match(/^data:([^;]+);base64,(.+)$/);
+                if (!matches) {
+                    return new Response('Error: Invalid data URL format', { status: 400 });
+                }
+                
+                contentType = matches[1];
+                const base64Data = matches[2];
+                
+                // Decode base64 to buffer
+                const binaryString = Buffer.from(base64Data, 'base64');
+                imageBuffer = binaryString.buffer.slice(
+                    binaryString.byteOffset,
+                    binaryString.byteOffset + binaryString.byteLength
+                );
+            } catch (error) {
+                return new Response('Error: Failed to parse data URL', { status: 400 });
+            }
+        } else {
+            // Fetch the original image from URL
+            const response = await fetch(imageUrl);
+            
+            if (!response.ok) {
+                return new Response(`Error fetching image: ${response.statusText}`, { status: response.status });
+            }
 
-        const imageBuffer = await response.arrayBuffer();
+            imageBuffer = await response.arrayBuffer();
+            contentType = response.headers.get('content-type') || 'image/jpeg';
+        }
         
         // If no dimensions specified, return original image
         if (!width && !height) {
-            const contentType = response.headers.get('content-type') || 'image/jpeg';
-            
             return new Response(imageBuffer, {
                 status: 200,
                 headers: {
@@ -80,20 +105,28 @@ export const GET: APIRoute = async ({ request }) => {
         const resizedBuffer = await sharpInstance.toBuffer();
         
         // Generate filename
-        let filename = imageUrl;
-        if (filename.includes('://')) filename = filename.split('://')[1];
-        if (filename.endsWith('/')) filename = filename.slice(0, -1);
-        if (filename.startsWith('www.')) filename = filename.slice('www.'.length);
-        if (filename.includes('.')) filename = filename.split('.').join('_');
-        if (filename.includes('/')) filename = filename.split('/').join('-');
+        let filename: string;
+        if (imageUrl.startsWith('data:')) {
+            filename = 'image';
+        } else {
+            filename = imageUrl;
+            if (filename.includes('://')) filename = filename.split('://')[1];
+            if (filename.endsWith('/')) filename = filename.slice(0, -1);
+            if (filename.startsWith('www.')) filename = filename.slice('www.'.length);
+            if (filename.includes('.')) filename = filename.split('.').join('_');
+            if (filename.includes('/')) filename = filename.split('/').join('-');
+        }
         
-        const contentType = format === 'png' ? 'image/png' : 
-                           format === 'webp' ? 'image/webp' : 'image/jpeg';
+        const outputContentType = format === 'png' ? 'image/png' : 
+                                  format === 'webp' ? 'image/webp' : 'image/jpeg';
         
-        return new Response(resizedBuffer, {
+        return new Response(resizedBuffer.buffer.slice(
+            resizedBuffer.byteOffset,
+            resizedBuffer.byteOffset + resizedBuffer.byteLength
+        ) as ArrayBuffer, {
             status: 200,
             headers: {
-                'Content-Type': contentType,
+                'Content-Type': outputContentType,
                 'Content-Disposition': `inline; filename="${filename}_${targetWidth}x${targetHeight}.${format}"`,
                 'Cache-Control': 'public, max-age=3600'
             }
