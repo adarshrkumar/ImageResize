@@ -20,48 +20,23 @@ export const GET: APIRoute = async ({ request }) => {
         
         // Check if the URL is a data URL
         if (imageUrl.startsWith('data:')) {
-            try {
-                // Log the first 100 chars of the data URL for debugging
-                console.log('Data URL prefix:', imageUrl.substring(0, 100));
-                
-                // Try without decoding first (query params might already be decoded)
-                let dataUrlToProcess = imageUrl;
-                
-                // Parse data URL
-                let matches = dataUrlToProcess.match(/^data:([^;]+);base64,(.+)$/);
-                
-                // If that didn't work, try decoding
-                if (!matches) {
-                    console.log('Trying with decodeURIComponent');
-                    dataUrlToProcess = decodeURIComponent(imageUrl);
-                    matches = dataUrlToProcess.match(/^data:([^;]+);base64,(.+)$/);
-                }
-                
-                if (!matches) {
-                    return new Response(`Error: Invalid data URL format. Received: ${imageUrl.substring(0, 100)}...`, { status: 400 });
-                }
-                
-                contentType = matches[1];
-                // Clean up base64 data (remove any whitespace)
-                const base64Data = matches[2].replace(/\s/g, '');
-                
-                console.log('Content type:', contentType);
-                console.log('Base64 data length:', base64Data.length);
-                console.log('First 50 chars of base64:', base64Data.substring(0, 50));
-                
-                // Decode base64 to buffer
-                imageBuffer = Buffer.from(base64Data, 'base64');
-                
-                console.log('Buffer length:', imageBuffer.length);
-                console.log('Buffer first bytes:', imageBuffer.slice(0, 8).toString('hex'));
-                
-                // Validate that we got valid image data
-                if (imageBuffer.length === 0) {
-                    return new Response('Error: Empty image data in data URL', { status: 400 });
-                }
-            } catch (error) {
-                console.error('Data URL parsing error:', error);
-                return new Response(`Error: Failed to parse data URL - ${error instanceof Error ? error.message : 'Unknown error'}`, { status: 400 });
+            // Extract the base64 part from the data URL
+            // Format: data:image/png;base64,iVBORw0KGgo...
+            const base64Index = imageUrl.indexOf('base64,');
+            if (base64Index === -1) {
+                return new Response('Error: Data URL must contain base64 data', { status: 400 });
+            }
+            
+            // Get everything after "base64,"
+            const base64Data = imageUrl.substring(base64Index + 7);
+            
+            // Convert base64 string to Buffer
+            imageBuffer = Buffer.from(base64Data, 'base64');
+            
+            // Extract content type
+            const contentTypeMatch = imageUrl.match(/^data:([^;]+);/);
+            if (contentTypeMatch) {
+                contentType = contentTypeMatch[1];
             }
         } else {
             // Fetch the original image from URL
