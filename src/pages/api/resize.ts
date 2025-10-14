@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ request }) => {
     }
     
     try {
-        let imageBuffer: ArrayBuffer;
+        let imageBuffer: Buffer;
         let contentType = 'image/jpeg';
         
         // Check if the URL is a data URL
@@ -31,11 +31,7 @@ export const GET: APIRoute = async ({ request }) => {
                 const base64Data = matches[2];
                 
                 // Decode base64 to buffer
-                const binaryString = Buffer.from(base64Data, 'base64');
-                imageBuffer = binaryString.buffer.slice(
-                    binaryString.byteOffset,
-                    binaryString.byteOffset + binaryString.byteLength
-                );
+                imageBuffer = Buffer.from(base64Data, 'base64');
             } catch (error) {
                 return new Response('Error: Failed to parse data URL', { status: 400 });
             }
@@ -47,13 +43,17 @@ export const GET: APIRoute = async ({ request }) => {
                 return new Response(`Error fetching image: ${response.statusText}`, { status: response.status });
             }
 
-            imageBuffer = await response.arrayBuffer();
+            const arrayBuffer = await response.arrayBuffer();
+            imageBuffer = Buffer.from(arrayBuffer);
             contentType = response.headers.get('content-type') || 'image/jpeg';
         }
         
         // If no dimensions specified, return original image
         if (!width && !height) {
-            return new Response(imageBuffer, {
+            return new Response(imageBuffer.buffer.slice(
+                imageBuffer.byteOffset,
+                imageBuffer.byteOffset + imageBuffer.byteLength
+            ) as ArrayBuffer, {
                 status: 200,
                 headers: {
                     'Content-Type': contentType,
@@ -63,7 +63,7 @@ export const GET: APIRoute = async ({ request }) => {
         }
         
         // Process with Sharp
-        let sharpInstance = sharp(Buffer.from(imageBuffer));
+        let sharpInstance = sharp(imageBuffer);
         
         // Get original metadata
         const metadata = await sharpInstance.metadata();
