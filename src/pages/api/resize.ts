@@ -136,7 +136,8 @@ export const GET: APIRoute = async ({ request }) => {
         });
     } catch (error) {
         console.error('Error resizing image:', error);
-        return new Response(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`, { 
+        process.env.VERCEL_ENV === 'production'
+        return new Response(`Error: ${error instanceof Error ? error.message : 'Unknown error'}${process.env.VERCEL_ENV !== 'production' && process.env.VERCEL_ENV !== 'preview' ? `\n${error instanceof Error ? error.stack : 'Unknown stack'}` : ''}`, { 
             status: 500 
         });
     }
