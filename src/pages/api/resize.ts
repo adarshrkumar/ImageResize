@@ -47,7 +47,6 @@ export const GET: APIRoute = async ({ request }) => {
             contentType = response.headers.get('content-type') || 'image/jpeg';
         }
         
-        // If no dimensions or mask specified, return original image
         if (!width && !height && !mask) {
             return new Response(new Uint8Array(imageBuffer), {
                 status: 200,
@@ -66,20 +65,11 @@ export const GET: APIRoute = async ({ request }) => {
         else if (!FORMAT_INFO.get(format)?.output.buffer) format = 'jpeg';
         if (mask && (format === 'jpeg' || format === 'jpg')) format = 'png';
         
-        // Calculate dimensions (fall back to the original size when not provided)
-        let targetWidth = width || metadata.width!;
-        let targetHeight = height || metadata.height!;
-        
-        // If only width is provided, calculate height maintaining aspect ratio
-        if (width && !height) targetHeight = Math.round((width * metadata.height!) / metadata.width!);
-        // If only height is provided, calculate width maintaining aspect ratio
-        else if (!width && height) targetWidth = Math.round((height * metadata.width!) / metadata.height!);
-        
-        // Mask-only requests keep the original dimensions
-        if (width || height) sharpInstance = sharpInstance.resize(targetWidth, targetHeight, {
-            fit: 'inside',
-            withoutEnlargement: false
-        });
+        if (width || height) sharpInstance = sharpInstance.resize(
+            width || Math.round((height * metadata.width!) / metadata.height!),
+            height || Math.round((width * metadata.height!) / metadata.width!),
+            { fit: 'inside', withoutEnlargement: false }
+        );
 
         // Apply the mask after resizing so the shape uses the final dimensions
         if (mask) {
@@ -111,7 +101,7 @@ export const GET: APIRoute = async ({ request }) => {
             status: 200,
             headers: {
                 'Content-Type': `image/${resized.info.format}`,
-                'Content-Disposition': `inline; filename="${filename}_${targetWidth}x${targetHeight}${mask ? `_${mask}` : ''}.${format}"`,
+                'Content-Disposition': `inline; filename="${filename}_${resized.info.width}x${resized.info.height}${mask ? `_${mask}` : ''}.${format}"`,
                 'Cache-Control': 'public, max-age=3600'
             }
         });
