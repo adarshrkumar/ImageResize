@@ -7,6 +7,7 @@ A modern image resizing service built with Astro and Sharp, providing an API to 
 - 🚀 Built with Astro for optimal performance
 - 🖼️ Resize images with customizable dimensions
 - 📐 Maintain aspect ratio when only width or height is specified
+- 🎭 Mask images with shapes (ellipse, rounded, heart, triangle, hexagon, octagon)
 - 🔄 Support for multiple formats (JPEG, PNG, WebP)
 - 🎨 Modern, responsive UI
 - ☁️ Ready for deployment on Vercel
@@ -22,11 +23,12 @@ GET /api/resize
 ### Parameters
 
 | Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
+| --------- | ---- | ------- | ----------- |
 | `url` | string | `https://picsum.photos/800/600` | The image URL to resize |
 | `width` | number | original width | Target width (optional) |
 | `height` | number | original height | Target height (optional) |
-| `format` | string | `jpeg` | Output format (jpeg, png, webp) |
+| `format` | string | input format | Output format (jpeg, png, webp) |
+| `mask` | string | none | Optional shape mask: `ellipse`, `rounded`, `heart`, `triangle`, `hexagon`, `octagon` |
 
 ### Example Usage
 
@@ -43,11 +45,16 @@ curl "http://localhost:4321/api/resize?url=https://picsum.photos/800/600&height=
 # Convert to PNG
 curl "http://localhost:4321/api/resize?url=https://picsum.photos/800/600&width=400&format=png"
 
+# Apply a heart mask with transparency (use png or webp)
+curl "http://localhost:4321/api/resize?url=https://picsum.photos/800/600&width=400&format=png&mask=heart"
+
 # Return original image (no dimensions specified)
 curl "http://localhost:4321/api/resize?url=https://picsum.photos/800/600"
 ```
 
-When neither `width` nor `height` is provided, the original image is returned at its original dimensions.
+When neither `width` nor `height` is provided, the original image is returned at its original dimensions. When `format` is omitted, the output keeps the input image's format.
+
+Masked areas are transparent in PNG and WebP output. If JPEG is requested together with a mask, the API returns PNG so transparency is preserved.
 
 ## Development
 
@@ -103,8 +110,7 @@ src/
 │   ├── take.astro           # Redirect page for backward compatibility
 │   └── api/
 │       └── resize.ts        # Image resizing API endpoint
-├── config/
-│   └── screenshot.ts        # Configuration parameters
+├── config.ts                # Configuration parameters
 ├── components/              # Astro components (if any)
 └── layouts/                 # Layout components (if any)
 ```
