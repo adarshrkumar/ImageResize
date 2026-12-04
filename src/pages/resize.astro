@@ -1,5 +1,4 @@
 ---
-// Redirect from /take to /api/resize with all query parameters
 const url = new URL(Astro.request.url);
 const searchParams = url.searchParams.toString();
 const redirectUrl = `/api/resize${searchParams ? searchParams.startsWith('?') ? searchParams : `?${searchParams}` : ''}`;
