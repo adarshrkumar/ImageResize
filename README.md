@@ -29,6 +29,8 @@ GET /api/resize
 | `height` | number | original height | Target height (optional) |
 | `format` | string | input format | Output format (jpeg, png, webp) |
 | `mask` | string | none | Optional shape mask: `ellipse`, `rounded`, `heart`, `triangle`, `hexagon`, `octagon` |
+| `crop` | string | none | Pixels to cut per side, e.g. `left=10,bottom=20` (`left`, `top`, `right`, `bottom`). Applied before resizing |
+| `preserveRatio` | boolean | `false` | Crop extra pixels to keep the original aspect ratio. No effect when all four sides are given |
 
 ### Example Usage
 
@@ -110,7 +112,6 @@ src/
 │   ├── resize.astro         # Redirects to /api/resize
 │   └── api/
 │       └── resize.ts        # Image resizing API endpoint
-├── config.ts                # Configuration parameters
 ├── components/              # Astro components (if any)
 └── layouts/                 # Layout components (if any)
 ```

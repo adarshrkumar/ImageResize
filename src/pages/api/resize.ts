@@ -18,13 +18,18 @@ export const GET: APIRoute = async ({ request }) => {
     const query = new URL(request.url).searchParams;
     
     const imageUrl = query.get('url');
+
     const width = parseInt(query.get('width') || '0');
     const height = parseInt(query.get('height') || '0');
+
     let format = query.get('format')?.toLowerCase() ?? null;
+
     const mask = Object.keys(MASK_SHAPES).find(shape => shape === query.get('mask')?.trim().toLowerCase()) ?? null;
 
+    const crop = new URLSearchParams(query.get('crop')?.toLowerCase().replaceAll(' ', '').replaceAll(',', '&') ?? '');
+
     if (!imageUrl) return new Response('Error: url parameter is required', { status: 400 });
-    
+
     try {
         let imageBuffer: Buffer;
         let contentType = 'image/jpeg';
@@ -47,7 +52,7 @@ export const GET: APIRoute = async ({ request }) => {
             contentType = response.headers.get('content-type') || 'image/jpeg';
         }
         
-        if (!width && !height && !mask) {
+        if (!width && !height && !mask && !crop.size) {
             return new Response(new Uint8Array(imageBuffer), {
                 status: 200,
                 headers: {
@@ -59,12 +64,40 @@ export const GET: APIRoute = async ({ request }) => {
         
         let sharpInstance = sharp(imageBuffer);
         
-        const metadata = await sharpInstance.metadata();
+        let metadata = await sharpInstance.metadata();
 
         if (!format) format = metadata.format && FORMAT_INFO.get(metadata.format)?.output.buffer ? metadata.format : 'jpeg';
         else if (!FORMAT_INFO.get(format)?.output.buffer) format = 'jpeg';
         if (mask && (format === 'jpeg' || format === 'jpg')) format = 'png';
-        
+
+        if (crop.size) {
+            let left = Math.max(0, parseInt(crop.get('left') || '0') || 0);
+            let top = Math.max(0, parseInt(crop.get('top') || '0') || 0);
+            let cropWidth = metadata.width! - left - Math.max(0, parseInt(crop.get('right') || '0') || 0);
+            let cropHeight = metadata.height! - top - Math.max(0, parseInt(crop.get('bottom') || '0') || 0);
+
+            if (query.get('preserveRatio') === 'true' && !['left', 'top', 'right', 'bottom'].every(side => crop.has(side)) && cropWidth > 0 && cropHeight > 0) {
+                // Extra pixels come from the side not given, or equally from both if neither or both were given
+                if (cropWidth * metadata.height! > cropHeight * metadata.width!) {
+                    const ratioWidth = Math.max(1, Math.round((cropHeight * metadata.width!) / metadata.height!));
+                    if (crop.has('left') === crop.has('right')) left += Math.floor((cropWidth - ratioWidth) / 2);
+                    else if (crop.has('right')) left += cropWidth - ratioWidth;
+                    cropWidth = ratioWidth;
+                }
+                else {
+                    const ratioHeight = Math.max(1, Math.round((cropWidth * metadata.height!) / metadata.width!));
+                    if (crop.has('top') === crop.has('bottom')) top += Math.floor((cropHeight - ratioHeight) / 2);
+                    else if (crop.has('bottom')) top += cropHeight - ratioHeight;
+                    cropHeight = ratioHeight;
+                }
+            }
+
+            if (cropWidth > 0 && cropHeight > 0) {
+                sharpInstance = sharp(await sharpInstance.extract({ left: left, top: top, width: cropWidth, height: cropHeight }).png().toBuffer());
+                metadata = await sharpInstance.metadata();
+            }
+        }
+
         if (width || height) sharpInstance = sharpInstance.resize(
             width || Math.round((height * metadata.width!) / metadata.height!),
             height || Math.round((width * metadata.height!) / metadata.width!),
