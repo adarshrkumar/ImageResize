@@ -24,8 +24,8 @@ GET /api/resize
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `url` | string | `https://picsum.photos/800/600` | The image URL to resize |
-| `width` | number | `800` | Target width (optional) |
-| `height` | number | `600` | Target height (optional) |
+| `width` | number | original width | Target width (optional) |
+| `height` | number | original height | Target height (optional) |
 | `format` | string | `jpeg` | Output format (jpeg, png, webp) |
 
 ### Example Usage
@@ -43,9 +43,11 @@ curl "http://localhost:4321/api/resize?url=https://picsum.photos/800/600&height=
 # Convert to PNG
 curl "http://localhost:4321/api/resize?url=https://picsum.photos/800/600&width=400&format=png"
 
-# Redirect to original image (no dimensions specified)
+# Return original image (no dimensions specified)
 curl "http://localhost:4321/api/resize?url=https://picsum.photos/800/600"
 ```
+
+When neither `width` nor `height` is provided, the original image is returned at its original dimensions.
 
 ## Development
 
