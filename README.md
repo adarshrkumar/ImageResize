@@ -7,7 +7,7 @@ A modern image resizing service built with Astro and Sharp, providing an API to 
 - 🚀 Built with Astro for optimal performance
 - 🖼️ Resize images with customizable dimensions
 - 📐 Maintain aspect ratio when only width or height is specified
-- 🎭 Mask images with shapes (ellipse, rounded, heart, triangle, hexagon, octagon)
+- 🎭 Mask images with shapes (round, rounded, heart, triangle, hexagon, octagon)
 - 🔄 Support for multiple formats (JPEG, PNG, WebP)
 - 🎨 Modern, responsive UI
 - ☁️ Ready for deployment on Vercel
@@ -28,7 +28,7 @@ GET /api/resize
 | `width` | number | original width | Target width (optional) |
 | `height` | number | original height | Target height (optional) |
 | `format` | string | input format | Output format (jpeg, png, webp) |
-| `mask` | string | none | Optional shape mask: `ellipse`, `rounded`, `heart`, `triangle`, `hexagon`, `octagon` |
+| `mask` | string | none | Optional shape mask: `round`, `rounded`, `heart`, `triangle`, `hexagon`, `octagon` |
 | `crop` | string | none | Pixels to cut per side, e.g. `left=10,bottom=20` (`left`, `top`, `right`, `bottom`). Applied before resizing |
 | `preserveRatio` | boolean | `false` | Crop extra pixels to keep the original aspect ratio. No effect when all four sides are given |
 

@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import sharp from 'sharp';
 
 const MASK_SHAPES: Record<string, (width: number, height: number) => string> = {
-    ellipse: () => '<ellipse cx="50" cy="50" rx="50" ry="50" fill="#fff"/>',
+    round: () => '<ellipse cx="50" cy="50" rx="50" ry="50" fill="#fff"/>',
     rounded: (width, height) => {
         const radius = Math.min(width, height) * 0.08;
         return `<rect x="0" y="0" width="100" height="100" rx="${(radius / width) * 100}" ry="${(radius / height) * 100}" fill="#fff"/>`;
