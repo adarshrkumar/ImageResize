@@ -107,7 +107,7 @@ The API routes will be available as serverless functions on Vercel.
 src/
 ├── pages/
 │   ├── index.astro          # Main documentation page
-│   ├── take.astro           # Redirect page for backward compatibility
+│   ├── resize.astro         # Redirects to /api/resize
 │   └── api/
 │       └── resize.ts        # Image resizing API endpoint
 ├── config.ts                # Configuration parameters
